@@ -1,26 +1,78 @@
-import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, Text, View, StyleSheet } from 'react-native';
 import { LevelItem } from '../../components/GameMap/LevelItem/Levelitem';
-import { styles } from '../GameMap/GameMapStyles';
+import Game from '../Game/Game';
+
+const TOTAL_LEVELS = 30;      // Puedes cambiarlo dinámicamente
+const LEVELS_PER_SECTION = 15;
 
 export default function GameMap() {
-  // Creamos 20 niveles
-  const levels = Array.from({ length: 20 }, (_, i) => i + 1);
+   const scrollViewRef = useRef<ScrollView>(null);  // <-- referencia
+  // Genera los números de nivel en orden DESCENDENTE (de mayor a menor)
+  const levels = Array.from({ length: TOTAL_LEVELS }, (_, i) => TOTAL_LEVELS - i);
+  const [gamestart,SetGameStart]=useState<boolean>(false)
+  const [level,SetLavel]=useState<number|null>(null)
+  // Agrupa los niveles en secciones de 15 (manteniendo el orden descendente)
+  const sections = [];
+  for (let i = 0; i < levels.length; i += LEVELS_PER_SECTION) {
+    sections.push(levels.slice(i, i + LEVELS_PER_SECTION));
+  }
+  useEffect(()=>
+    {
+       setTimeout(() => {
+      scrollViewRef.current?.scrollToEnd({ animated: false });
+    }, 100); 
+
+    },[])
+
+
 
   return (
-    <ScrollView contentContainerStyle={{ paddingVertical: 20 }}>
-      {levels.map((lvl, index) => (
-        <LevelItem
-          key={lvl}
-          level={lvl} // number
-          isLast={index === levels.length - 1} // boolean
-        />
+  gamestart ? (
+    <Game lavel={level} />
+  ) : (
+    <ScrollView
+      ref={scrollViewRef}
+      contentContainerStyle={{ paddingVertical: 20 }}
+    >
+      {sections.map((sectionLevels, sectionIndex) => (
+        <View key={sectionIndex}>
+          {sectionIndex !== 0 && (
+            <Text style={styles.sectionText}>
+              Sección {sectionIndex + 1}
+            </Text>
+          )}
+
+          {sectionLevels.map((lvl, index) => (
+            <LevelItem
+              key={lvl}
+              level={lvl}
+              isLast={index === sectionLevels.length - 1}
+              setSelectedLevel={SetLavel}
+              setGameStart={SetGameStart}
+            />
+          ))}
+        </View>
       ))}
 
-      {/* Separador de sección */}
-      <View style={{ marginTop: 20 }}>
-        <Text style={styles.sectionText}>Sección 1</Text>
-      </View>
+      <Text style={styles.sectionText}>
+        Inicia el recorrido
+      </Text>
     </ScrollView>
-  );
+  )
+);
+
 }
+
+const styles = StyleSheet.create({
+  sectionText: {
+    textAlign: 'center',
+    width:"100%",
+    backgroundColor:"#4899f5",
+    padding:10,
+    marginVertical: 20,
+    fontWeight: 'bold',
+    fontSize:18,
+    color: '#f7f2f2',
+  },
+});

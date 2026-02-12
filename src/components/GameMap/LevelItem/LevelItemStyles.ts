@@ -9,12 +9,15 @@ circle: {
   width: 56,
   height: 56,
   borderRadius: 28,
-  backgroundColor: '#4caf50',
+  backgroundColor: '#4a83ce',
   alignItems: 'center',
   justifyContent: 'center',
   elevation: 6,
 },
-
+incomplete:
+{
+  backgroundColor: '#6b7992',
+},
 circleText: {
   color: 'white',
   fontSize: 20,
@@ -24,7 +27,7 @@ circleText: {
 line: {
   width: 3,
   height: 40,
-  backgroundColor: '#4caf50',
+  backgroundColor: '#22508b',
 }
 
 });
