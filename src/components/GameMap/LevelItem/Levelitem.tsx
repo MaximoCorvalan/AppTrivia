@@ -1,26 +1,39 @@
-import { View, Text, Pressable } from 'react-native';
-import {styles} from '../LevelItem/LevelItemStyles'
+import { Pressable, Text, View } from 'react-native';
+import { styles } from './LevelItemStyles';
+import { useTrivia} from '../../../Context/TriviaContext'
+
 interface LevelItemProps {
   level: number;
   isLast: boolean;
-   setSelectedLevel: React.Dispatch<React.SetStateAction<number| null>>;
-   setGameStart: React.Dispatch<React.SetStateAction<boolean >>;
+
+
+  setGameStart: React.Dispatch<React.SetStateAction<boolean>>;
 }
-export function LevelItem({  level,  isLast,setSelectedLevel, 
-  setGameStart  }:LevelItemProps) {
+
+export function LevelItem({ level, isLast, setGameStart }: LevelItemProps) {
+
+  const ctx = useTrivia();
+
+  const isCompleted = ctx.level >= level;
+
   return (
     <View style={styles.levelContainer}>
-
-      {/* CÍRCULO */}
-      <Pressable onPress={()=>{setGameStart(true); setSelectedLevel(level)}} style={[styles.circle,
- level < 12 && styles.incomplete   // si level < 12 se agrega, si no, nada
-]}>
-        <Text style={styles.circleText}>{level}</Text>
+      <Pressable
+        onPress={() => {
+          if(level>ctx.level)
+            {
+            
+              return;
+            }
+          setGameStart(true);
+          ctx.setLevel(level);
+        }}
+        style={[styles.circle, !isCompleted && styles.incomplete]}
+      >
+        <Text style={[styles.circleText, !isCompleted && styles.incompleteText]}>{level}</Text>
       </Pressable>
 
-      {/* LÍNEA */}
       {!isLast && <View style={styles.line} />}
-
     </View>
   );
 }
