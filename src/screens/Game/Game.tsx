@@ -13,12 +13,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../Interfaces/Game";
 import { useNavigation } from "@react-navigation/native";
 import { useTrivia} from '../../Context/TriviaContext'
+import type{preg_Res} from '../../Interfaces/Game'
 
 type GameNavigationProp = NativeStackNavigationProp<RootStackParamList, "Game">;
-interface GameProps {
-  lavel: number | null;
-}
-const adUnitId =TestIds.REWARDED;
+
+
 
 
 
@@ -60,23 +59,38 @@ const mostrarAnuncio = (onReward: () => void) => {
   rewarded.load();
 };
 
-export default function Game({ lavel }: GameProps) {
+interface GameProps {
+  pregunta: string;
+  respuestas:preg_Res[]
+}
+
+
+export default function Game({pregunta,respuestas}:GameProps) {
   const ctx = useTrivia();
   const navigation = useNavigation<GameNavigationProp>();
 
+
   const [counter, setCounter] = useState<number>(15);
 
-  const [respuestaSeleccionada, setRespuestaSeleccionada] = useState<number | null>(null);
+  const [respuestaSeleccionada, setRespuestaSeleccionada] = useState<string | null>(null);
   const [isResolved, setIsResolved] = useState<boolean>(false);
 
   // respuesta correcta (luego vendra de tu BD)
-  const respuestaCorrecta = 1;
+const respuestaCorrecta = respuestas.find(r => r.CORRECTA === 1)?.RESP;
+
+
 
   // timer
   useEffect(()=>
     {
         mobileAds().initialize();
+        alert(isResolved)
+       
+
     },[])
+
+
+
 useEffect(() => {
   if (isResolved || ctx.intento <= 0) return;
 
@@ -94,15 +108,17 @@ useEffect(() => {
 }, [ctx.intento]);
 
   // elegir respuesta
-  const ChequearRespuesta = (posR: number) => {
+  const ChequearRespuesta = (respuesta: preg_Res) => {
     if (ctx.intento <= 0 ) return; // bloquea si sin intentos o ya resuelto
 
-    setRespuestaSeleccionada(posR);
+    setRespuestaSeleccionada(respuesta.RESP);
 
-    if (posR === respuestaCorrecta) {
+    if (respuesta.CORRECTA === 1) {
+    
 
-      //ACA ACTUALIZAR PREGUNTA
-      ctx.setLevel(prev=>prev+1)
+       setTimeout(() => {
+       ctx.setLevel(prev => prev + 1); }, 1000); // 1000ms = 1 segundo
+
       setIsResolved(true);
       return;
     }
@@ -111,7 +127,7 @@ useEffect(() => {
   };
 
   // estilo dinamico de respuesta
-  const getAnswerStyle = (pos: number) => {
+  const getAnswerStyle = (pos: string) => {
    
 
     if (pos === respuestaSeleccionada) {
@@ -145,13 +161,13 @@ useEffect(() => {
         </View>
 
         <View style={styles.conteinerQuestion}>
-          <Text style={styles.label}>En que ano se dio la primera junta eterna de 1993?</Text>
+          <Text style={styles.label}>{pregunta}</Text>
         </View>
 
         <View style={styles.conteinerAnswers}>
-          {[1, 2, 3, 4].map((num) => (
-            <Pressable key={num} onPress={() => ChequearRespuesta(num)}>
-              <Text style={getAnswerStyle(num)}>Respuesta {num}</Text>
+          {respuestas.map((num) => (
+            <Pressable key={num.RESP} onPress={() => ChequearRespuesta(num)}>
+              <Text style={getAnswerStyle(num.RESP)}>{num.RESP}</Text>
             </Pressable>
           ))}
         </View>

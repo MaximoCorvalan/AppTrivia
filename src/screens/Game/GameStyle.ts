@@ -104,8 +104,8 @@ const styles = StyleSheet.create({
   },
   AnswerStyleC:
   {
-    backgroundColor:'#34ee0e',
-    color:'white'
+    backgroundColor:'#33d612',
+    color:'black'
   },
     AnswerStyleI:
   {

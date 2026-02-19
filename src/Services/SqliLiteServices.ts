@@ -29,7 +29,7 @@ export function useSqliteServices() {
       );
 
       const data = row?.total ?? 0;
-      alert(data);
+      
       return data;
     } catch (error) {
       console.error("Error contando preguntas:", error);
@@ -38,8 +38,8 @@ export function useSqliteServices() {
   };
   const obtenerSecciones = async () => {
     try {
-        const rows = await db.getAllAsync<{DESCRIPCION:string}>("SELECT DESCRIPCION FROM SECTION;");
-   
+      const rows = await db.getAllAsync<{ DESCRIPCION: string }>("SELECT DESCRIPCION FROM SECTION;");
+
       // rows = [{DESCRIPCION: "novato"}, {DESCRIPCION: "militante"}, ...]
       return rows.map((r) => r.DESCRIPCION);
     } catch (e) {
@@ -48,5 +48,45 @@ export function useSqliteServices() {
     }
   };
 
-  return { obtenerTablas, obtenerCantidadPreguntas,obtenerSecciones };
+  const ObtenerRespuestas = async (level: number) => {
+    try
+    {
+
+      const respuestas = await db.getAllAsync<{
+        RESP: string;
+        CORRECTA: number;
+      }>(
+        "SELECT RESP, CORRECTA FROM RESPUESTAS WHERE IDPREGUNTA = ? ORDER BY RANDOM()",
+        [level]
+      );
+      
+      console.log(respuestas)
+      
+      return respuestas
+    }catch (e) {
+      alert("ERROR AL OBTENER RESPUESTA")
+     
+      return [];
+
+  }
+}
+
+const ObtenerPregunta = async (level: number): Promise<string> => {
+  try {
+    const preguntas = await db.getAllAsync<{ TEXTO: string }>(
+      "SELECT TEXTO FROM PREGUNTAS WHERE IDPREGUNTA = ?",
+      [level]
+    );
+
+    if (preguntas.length === 0) return "";
+
+    return preguntas[0].TEXTO;
+
+  } catch (e) {
+    alert("ERROR AL OBTENER PREGUNTA");
+    return "";
+  }
+};
+
+  return { obtenerTablas, obtenerCantidadPreguntas, obtenerSecciones ,ObtenerRespuestas,ObtenerPregunta};
 }

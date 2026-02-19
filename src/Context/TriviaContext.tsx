@@ -14,7 +14,10 @@ type ContextValues =
 
   totalLevels:number,
 
-  secciones:string[]
+  secciones:string[],
+
+  SetPosY:Dispatch<SetStateAction<number>>
+  posY:number
 
 }
 
@@ -29,7 +32,7 @@ export const TriviaProvider = ({ children }: { children: ReactNode }) =>
      const [section,setSection] = useState("novato")
      const [totalLevels,SetTotalLevels] = useState(1);
      const [secciones,SetSecciones] = useState(["TRAMO","TRAMO","TRAMO"])
-
+    const [posY, SetPosY] = useState(0);
      const SetearCantidadPreguntas =async()=>
       {
         SetTotalLevels( await obtenerCantidadPreguntas())
@@ -43,7 +46,7 @@ export const TriviaProvider = ({ children }: { children: ReactNode }) =>
      },[])
 
     return(
-    <TriviaContext.Provider value={{ level, setLevel, intento, setIntento,section,setSection,totalLevels,secciones }}>
+    <TriviaContext.Provider value={{ level, setLevel, intento, setIntento,section,setSection,totalLevels,secciones ,SetPosY,posY}}>
       {children}
     </TriviaContext.Provider>
 

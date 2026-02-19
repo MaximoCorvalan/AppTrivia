@@ -16,3 +16,11 @@ export type RootStackParamList = {
   Settings: undefined;
   Donate: undefined;
 };
+
+
+ export type preg_Res =
+  {
+    RESP: string,
+    CORRECTA: number
+
+  }

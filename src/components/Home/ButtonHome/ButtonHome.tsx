@@ -1,5 +1,4 @@
-import React from "react";
-import { View, Text, Pressable, GestureResponderEvent } from "react-native";
+import { View, Text, Pressable, GestureResponderEvent, PressableStateCallbackType } from "react-native";
 import { styles } from "./ButtonHomeStyles";
 
 interface ButtonHomeProps {
@@ -11,10 +10,10 @@ export default function ButtonHome({ title, onPress }: ButtonHomeProps) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.boton,
-        pressed && styles.botonPresionado,
-      ]}
+     style={(state: PressableStateCallbackType) => [
+  styles.boton,
+  state.pressed && styles.botonPresionado,
+]}
     >
       <Text style={styles.texto}>{title}</Text>
     </Pressable>
